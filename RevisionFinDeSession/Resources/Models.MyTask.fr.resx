@@ -129,4 +129,10 @@
   <data name="Project" xml:space="preserve">
     <value>Projet</value>
   </data>
+  <data name="RequiredError" xml:space="preserve">
+    <value>Le champ {0} est requis</value>
+  </data>
+  <data name="StringLengthError" xml:space="preserve">
+    <value>{0} doit contenir entre {2} et {1} caractères</value>
+  </data>
 </root>

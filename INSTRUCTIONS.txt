@@ -1,3 +1,5 @@
+OUTILS > SUGGESTIONS INLINES > GENERAL > FOURNISSEURS DE SUGGESTIONS
+
 ÉTAPE 1 - MODÉLISATION RELATION 1 À N
 
 1. Identifier le côté 1 et le côté plusieurs (N).
@@ -147,3 +149,155 @@ DOM           = représentation de la page HTML en mémoire
 ATTENTION :
 Mémoriser $(this) avant d'entrer dans le callback AJAX.
 Le nom du paramètre envoyé doit correspondre à celui du C#.
+---------------------------------------------------------------------------------------------------------
+ÉTAPE 5A - ACTION DELETE (C#)
+
+1. Recevoir un int id en paramètre.
+2. Rechercher l'objet avec FindAsync(id).
+3. Vérifier si l'objet est null et retourner NotFound().
+4. Marquer l'objet à supprimer avec _context.Remove(objet).
+5. Sauvegarder avec await _context.SaveChangesAsync().
+6. Retourner Ok() pour confirmer le succès.
+
+RAPPEL ENTITY FRAMEWORK :
+
+_context.Add(objet)    = préparer un ajout
+_context.Update(objet) = marquer pour modification
+_context.Remove(objet) = préparer une suppression
+
+SaveChangesAsync() = appliquer les changements en BD.
+
+Ok()   = succès HTTP 200 sans données.
+Json() = retourner des données au JavaScript.
+---------------------------------------------------------------------------------------------------------
+ÉTAPE 5B - SUPPRIMER UNE TÂCHE AVEC AJAX
+
+1. Ajouter un événement click sur $(".delete").
+2. Mémoriser le bouton avec let bouton = $(this).
+3. Récupérer son id avec bouton.attr("taskId").
+4. Appeler l'action Delete avec $.get().
+5. Utiliser un callback sans paramètre car return Ok().
+6. Supprimer la ligne avec bouton.closest("tr").remove().
+7. Rappeler alternerCouleurs().
+
+RAPPELS MANIPULATION DU DOM :
+
+.parent()       = remonter au parent direct
+.closest("tr")  = remonter jusqu'au premier tr correspondant
+.remove()       = supprimer l'élément du DOM
+.html()         = remplacer le contenu HTML
+.attr()         = récupérer un attribut
+
+IMPORTANT :
+- Effectuer les modifications du DOM dans le callback
+  pour attendre le succès de la requête AJAX.
+- En C#, Remove() et SaveChangesAsync() suppriment en BD.
+- En JS, .remove() supprime visuellement dans la page.
+---------------------------------------------------------------------------------------------------------
+ÉTAPE 6 - VIEWMODEL ET STATISTIQUES LINQ
+
+1. Créer ou utiliser un ViewModel contenant :
+   - Le modèle principal
+   - Les propriétés supplémentaires à afficher
+
+2. Dans le contrôleur, utiliser Select pour transformer
+   chaque objet en ViewModel.
+
+var projets = await _context.Projects
+    .Select(p => new ProjectVM
+    {
+        Project = p,
+        NbCompletedTasks = p.MyTasks.Count(t => t.CompletionDate != null),
+        NbUncompletedTasks = p.MyTasks.Count(t => t.CompletionDate == null)
+    })
+    .ToListAsync();
+
+return View(projets);
+
+3. Modifier le @model de la vue :
+   @model IEnumerable<ProjectVM>
+
+4. Adapter les accès aux propriétés :
+   item.Name devient item.Project.Name
+   item.Id devient item.Project.Id
+   item.NbCompletedTasks pour les statistiques
+
+5. Modifier les asp-route-id des boutons Edit et Delete.
+
+RAPPELS LINQ :
+
+.Select()       = transformer les éléments
+.Where()        = filtrer les éléments
+.Count()        = compter les éléments
+.Sum()          = calculer une somme
+.Average()      = calculer une moyenne
+.OrderBy()      = trier en ordre croissant
+.ToListAsync()  = exécuter la requête et obtenir une liste
+
+Un ViewModel sert à préparer les données pour une vue.
+Pas de migration nécessaire pour ajouter des statistiques
+calculées dans un ViewModel.
+---------------------------------------------------------------------------------------------------------
+ÉTAPE 7 - INTERNATIONALISATION (I18N)
+
+1. Identifier ce qu'on veut traduire :
+   - Modèle
+   - ViewModel
+   - Vue
+   - Message de validation
+
+2. Créer ou modifier les fichiers dans Resources.
+
+Convention de nommage :
+Models.MyTask.fr.resx
+Models.MyTask.en.resx
+ViewModels.ProjectVM.fr.resx
+Views.MyTasks.Index.fr.resx
+Views.MyTasks.Index.en.resx
+
+3. Traduction des propriétés du modèle :
+
+[DisplayName("Name")]
+
+Ajouter la clé Name dans le fichier de ressources.
+
+4. Traduction des validations :
+
+[Required(ErrorMessage = "RequiredError")]
+
+[StringLength(64, MinimumLength = 4,
+    ErrorMessage = "StringLengthError")]
+
+5. Ajouter les messages dans les ressources du modèle.
+
+RequiredError :
+Le champ {0} est requis
+
+StringLengthError :
+{0} doit contenir entre {2} et {1} caractères
+
+{0} = nom affiché de la propriété
+{1} = longueur maximale
+{2} = longueur minimale
+
+6. Traduction dans les vues :
+
+@Locals["Delete"]
+@Locals["Create New"]
+
+Ajouter les clés dans les ressources de la vue.
+
+7. Afficher le nom traduit d'une propriété :
+
+<label asp-for="Name"></label>
+@Html.DisplayNameFor(model => model.Name)
+
+8. Vérifier les deux langues et les erreurs de validation.
+
+RAPPELS :
+
+- Respecter exactement les noms des clés.
+- Une clé introuvable peut être affichée telle quelle.
+- Les ressources correspondent au chemin du fichier.
+- Pas de migration pour une simple traduction.
+- IViewLocalizer est injecté dans _ViewImports.cshtml.

@@ -126,4 +126,13 @@
   <data name="Name" xml:space="preserve">
     <value>Name</value>
   </data>
+  <data name="Project" xml:space="preserve">
+    <value>Project</value>
+  </data>
+  <data name="RequiredError" xml:space="preserve">
+    <value>The {0} field is required</value>
+  </data>
+  <data name="StringLengthError" xml:space="preserve">
+    <value>{0} must contain between {2} and {1} caracters</value>
+  </data>
 </root>
