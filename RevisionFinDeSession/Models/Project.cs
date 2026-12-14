@@ -8,5 +8,9 @@ namespace RevisionFinDeSession.Models
         public int Id { get; set; }
         [DisplayName("Name")]
         public string Name { get; set; }
+
+        // RELATION car un projet peut avoir plusieurs tâches, mais une tâche appartient à un seul projet
+        [ValidateNever]
+        public List<MyTask> MyTasks { get; set; }
     }
 }

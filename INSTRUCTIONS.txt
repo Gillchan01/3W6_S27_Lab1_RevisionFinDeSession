@@ -1,0 +1,149 @@
+ÉTAPE 1 - MODÉLISATION RELATION 1 À N
+
+1. Identifier le côté 1 et le côté plusieurs (N).
+2. Côté 1 : ajouter une propriété de navigation List<ModeleN>.
+3. Côté N : ajouter la clé étrangère int Modele1Id.
+4. Côté N : ajouter la propriété de navigation Modele1.
+5. Ajouter [ValidateNever] aux propriétés de navigation
+   pour les exclure de la validation MVC si nécessaire.
+6. Ajouter les DataAnnotations aux propriétés concernées :
+   [Required]
+   [StringLength(max, MinimumLength = min)]
+7. Vérifier la présence des DbSet dans le DbContext.
+8. Console du gestionnaire de package :
+   Add-Migration NomMigration
+   Update-Database
+
+RAPPEL :
+- La clé étrangère est du côté N.
+- La clé étrangère contient l'identifiant en BD.
+- La navigation permet d'accéder à l'objet associé en C#.
+
+ÉTAPE 2 - SELECTLIST, VIEWBAG ET INCLUDE
+
+1. CREATE GET (Contrôleur)
+Construire la liste déroulante avant le return View().
+
+ViewBag.Projets = new SelectList(_context.Projects, "Id", "Name");
+
+- Premier paramètre = source des données
+- Deuxième = valeur envoyée (clé primaire)
+- Troisième = texte affiché
+---------------------------------------------------------------------------------------------------------
+2. CREATE POST (Contrôleur)
+Reconstruire le SelectList si ModelState est invalide.
+Placer après le if et avant return View(tache).
+
+ViewBag.Projets = new SelectList(_context.Projects, "Id", "Name", tache.ProjectId);
+
+- Quatrième paramètre = valeur sélectionnée
+- Le ViewBag ne persiste pas entre deux requêtes HTTP.
+
+3. CREATE.CSHTML (Vue)
+Ajouter le menu déroulant dans le formulaire.
+
+<select asp-for="ProjectId" asp-items="ViewBag.Projets"
+        class="form-control"></select>
+
+- asp-for = propriété qui reçoit la valeur
+- asp-items = liste des choix disponibles
+
+4. INDEX (Contrôleur)
+Utiliser Include pour charger les objets associés.
+
+var myTasks = await _context.MyTasks
+    .Include(t => t.Project)
+    .ToListAsync();
+
+- Include = Eager Loading
+- Utiliser la propriété de navigation dans le Include.
+
+5. INDEX.CSHTML (Vue)
+Ajouter une colonne dans le thead et le tbody.
+
+<th>Projet</th>
+<td>@item.Project.Name</td>
+
+6. TESTER
+Créer un projet avant de créer une tâche.
+Vérifier la sélection, l'enregistrement et l'affichage.
+---------------------------------------------------------------------------------------------------------
+ÉTAPE 3 - ALTERNANCE DES COULEURS AVEC JQUERY
+
+Dans la vue Index, dans @section Scripts :
+
+1. Créer une fonction réutilisable alternerCouleurs().
+2. Sélectionner les lignes du tableau avec $("tbody tr").
+3. Parcourir les éléments avec .each(function(index) { }).
+4. Vérifier la parité avec index % 2 === 0.
+5. Modifier la couleur avec .css("background-color", couleur).
+6. Appeler la fonction dans $(document).ready().
+7. Rappeler la fonction après une suppression AJAX.
+
+RAPPELS JQUERY :
+
+$("element")     = sélectionner une balise HTML
+$(".classe")     = sélectionner par classe
+$("#id")         = sélectionner par identifiant
+$(this)          = élément courant manipulable avec jQuery
+.each()          = parcourir les éléments sélectionnés
+.children("td")  = sélectionner les cellules enfants
+.css()           = modifier le style CSS
+
+Les index commencent à 0.
+=== compare la valeur et le type.
+---------------------------------------------------------------------------------------------------------
+ÉTAPE 4A - ACTION COMPLETE (C#)
+
+Dans MyTasksController :
+
+1. Créer une action qui reçoit un int id.
+2. Rechercher l'objet par sa clé primaire avec FindAsync(id).
+3. Vérifier si l'objet est null et retourner NotFound().
+4. Modifier la propriété avec DateTime.Today.
+5. Sauvegarder avec await _context.SaveChangesAsync().
+6. Retourner la donnée avec return Json(tache.CompletionDate).
+
+RAPPELS :
+
+FindAsync(id) = rechercher par clé primaire.
+DateTime.Today = date du jour à minuit.
+DateTime.Now = date et heure actuelles.
+SaveChangesAsync() = sauvegarder les modifications en BD.
+Json() = retourner des données utilisables par JavaScript.
+
+Pas besoin de Update() si EF suit déjà l'objet récupéré.
+---------------------------------------------------------------------------------------------------------
+ÉTAPE 4B - COMPLÉTER UNE TÂCHE AVEC AJAX (JS)
+
+Dans la vue Index, dans $(document).ready() :
+
+1. Sélectionner les boutons avec $(".complete").
+2. Ajouter un événement .on("click", function () { }).
+3. Mémoriser le bouton cliqué avec let bouton = $(this).
+4. Récupérer son id avec bouton.attr("taskId").
+5. Faire un appel AJAX avec $.get().
+6. Récupérer la réponse du serveur dans le callback.
+7. Convertir la date avec new Date() et toLocaleDateString().
+8. Remplacer le contenu du parent avec .parent().html().
+
+STRUCTURE AJAX :
+
+$.get("/Controleur/Action", { id: variableId }, function (reponse) {
+    // Instructions à exécuter après une réponse réussie
+});
+
+RAPPELS :
+
+$(this)       = élément cliqué dans le gestionnaire de clic
+.attr()       = récupérer un attribut HTML
+.parent()     = accéder au parent direct
+.html()       = remplacer le contenu HTML
+$.get()       = envoyer une requête HTTP GET
+Callback      = fonction exécutée à la réception de la réponse
+JSON          = format d'échange de données
+DOM           = représentation de la page HTML en mémoire
+
+ATTENTION :
+Mémoriser $(this) avant d'entrer dans le callback AJAX.
+Le nom du paramètre envoyé doit correspondre à celui du C#.

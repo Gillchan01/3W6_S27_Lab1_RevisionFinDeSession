@@ -9,19 +9,73 @@
         // TODO: Mettre la couleur de fond des lignes <tr> du tableau en gris plus ou moins foncé
         // #D3D3D3 pour les lignes impaires
         // #E4E4E4 pour les lignes paires
+        //Utiliser une fonction JQuerry pour alterner les couleurs de fond. 
+        function alternerCouleurs() {
+
+            $("tbody tr").each(function(index) {
+
+                if (index % 2 === 0) {
+                    $(this).children("td").css("background-color", "#E4E4E4");
+                }
+                else {
+                    $(this).children("td").css("background-color", "#D3D3D3");
+                }
+
+            });
+        }
+
+        $(document).ready(function() {
+            alternerCouleurs();
+        });
 
 
 
         // TODO: Ajouter un appel AJAX de type get pour compléter une tâche lorsque l'on clique sur le bouton Complete
         // TODO: Il faut également retirer le bouton Complete et le remplacer par la date de complétion de la tâche
         // Note: La date de complétion doit être affichée en format court et en gras. La méthode toLocaleDateString() de la classe Date va être utile.
+        $(document).ready(function() {
+
+            
+
+            $(".complete").on("click", function() {
+
+                let bouton = $(this);
+                let idTache = bouton.attr("taskId");
+
+                $.get("/MyTasks/Complete", { id: idTache }, function(dateRecue) {
+
+                    let date = new Date(dateRecue);
+                    let dateCourte = date.toLocaleDateString();
+
+                    bouton.parent().html("<b>" + dateCourte + "</b>");
+
+                });
+            });
+        });
 
 
 
         // TODO: Ajouter un appel AJAX de type get pour effacer une tâche lorsque l'on clique sur le bouton Delete
         // Note: Il faut également retirer le <tr> de la table
         // Note: maintenant que l'on retire un élément, il faudrait mettre à jour notre alternance de couleur pour nos lignes!
+        $(document).ready(function() {
 
+            alternerCouleurs();
+
+            $(".delete").on("click", function() {
+
+                let bouton = $(this);
+                let idTache = bouton.attr("taskId");
+
+                $.get("/MyTasks/Delete", { id: idTache }, function() {
+
+                    bouton.closest("tr").remove();
+
+                    alternerCouleurs();
+
+                });
+            });
+        });
      
     </script>
 }
@@ -40,7 +94,10 @@
             <th>
                 @Locals["IsDone"]
             </th>
-            <!-- TODO: Ajouter une colonne pour afficher le nom du projet -->
+            <!--5. Titre de la colonne Projets-->
+            <th>
+                Projets
+            </th>
             <th>Actions</th>
         </tr>
     </thead>
@@ -58,12 +115,17 @@
                         
                     }
                     else
+                   
                     {
+                        
                         <button type="button" class="btn btn-primary complete" taskId="@item.Id">@Locals["Complete"]</button>
                     }
 
                 </td>
-                <!-- TODO: Ajouter une colonne pour afficher le nom du projet -->
+                <!--6. Affichage du nom du projet associé à la tâche-->
+                <td>
+                    @item.Project?.Name
+                </td>
                 <td>
                     <button type="button" class="btn btn-primary details" taskId="@item.Id">@Locals["Details"]</button>
                     <button type="button" class="btn btn-danger delete" taskId="@item.Id">@Locals["Delete"]</button>
